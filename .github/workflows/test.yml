@@ -1,0 +1,31 @@
+name: Tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12", "3.13"]
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: python -m pip install -e .
+      - run: python -m unittest discover -s tests -v
+      - run: python -m compileall -q src tests
+      - run: >-
+          scorerdiff compare examples/fixtures/infinitebench_predictions.jsonl
+          --scorer-a scorerdiff.example_scorers:whole_text_numeric
+          --scorer-b scorerdiff.example_scorers:first_number_numeric
+          --output-dir build/cli-smoke
+      - run: python -m pip wheel . --no-deps --wheel-dir build/wheel
