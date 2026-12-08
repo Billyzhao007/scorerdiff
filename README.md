@@ -4,6 +4,14 @@
 
 ScorerDiff replays one fixed prediction set through two scoring functions and emits a deterministic, sample-level diff. It is designed for evaluation migrations, scorer fixes, and benchmark-alignment audits where rerunning a model would add cost or confound the comparison.
 
+## Background
+
+ScorerDiff came out of an audit of the [Inspect Evals](https://github.com/UKGovernmentBEIS/inspect_evals) InfiniteBench scorers against the official InfiniteBench scoring code. The audit replayed 9,380 published predictions through both scorers without rerunning any model. It led to three public reports:
+
+- [#2338](https://github.com/UKGovernmentBEIS/inspect_evals/issues/2338): retrieval tasks used looser substring matching than the official rule, inflating scores by up to 2.54 percentage points.
+- [#2343](https://github.com/UKGovernmentBEIS/inspect_evals/issues/2343): Math.Find used whole-completion exact match instead of first-number extraction, undercounting by up to 19.43 percentage points.
+- [#2379](https://github.com/UKGovernmentBEIS/inspect_evals/issues/2379): Code.Run used a template regex instead of the official rule, a net difference of 50 of 2,800 predictions. A maintainer reproduced the result, and the scorer was fixed upstream in [#2429](https://github.com/UKGovernmentBEIS/inspect_evals/pull/2429).
+
 ## Features
 
 - Reads one independent sample per JSONL line.
